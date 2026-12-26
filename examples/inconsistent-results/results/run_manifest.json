@@ -1,0 +1,15 @@
+{
+  "runtime": {
+    "python": "3.12"
+  },
+  "inputs": {
+    "data/synthetic_series.csv": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "code": {
+    "code/run_demo.py": "3baf6a6268be5604f18959dd5eb4861389e617ef534297b98c013398918307aa"
+  },
+  "outputs": {
+    "results/metrics.json": "6f50f1230441d3797678cf1532bbab5b175db20731e292d02b682e8fc448b252",
+    "results/summary.csv": "886fe1d05f44d39a6b7b4cd6db60a410e8958ba2fe9a4f6d61be482a44069b03"
+  }
+}

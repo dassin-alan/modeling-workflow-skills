@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "modeling-submission-check report",
+  "description": "Machine-readable offline pre-submission check report. Unofficial; no OCR support; anonymity findings redact matched text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "tool",
+    "command",
+    "profile",
+    "target",
+    "overall_status",
+    "exit_code",
+    "summary",
+    "findings",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "unofficial",
+        "ocr_supported",
+        "pypdf_available"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "const": "modeling-submission-check"
+        },
+        "version": {
+          "type": "string"
+        },
+        "unofficial": {
+          "type": "boolean",
+          "const": true
+        },
+        "ocr_supported": {
+          "type": "boolean",
+          "const": false
+        },
+        "pypdf_available": {
+          "type": "boolean"
+        }
+      }
+    },
+    "command": {
+      "type": "string",
+      "enum": [
+        "doctor",
+        "project",
+        "paper",
+        "consistency",
+        "archive",
+        "all"
+      ]
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "source"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      }
+    },
+    "target": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Display label for inspected target (relative/basename where practical)."
+    },
+    "overall_status": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "REVIEW",
+        "BLOCKED",
+        "UNKNOWN"
+      ]
+    },
+    "exit_code": {
+      "type": "integer",
+      "enum": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "error_kind": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "input_error",
+        "missing_dependency",
+        "profile_error",
+        "security_violation",
+        null
+      ]
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "pass",
+        "review",
+        "blocked",
+        "unknown",
+        "skipped"
+      ],
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "pass": { "type": "integer", "minimum": 0 },
+        "review": { "type": "integer", "minimum": 0 },
+        "blocked": { "type": "integer", "minimum": 0 },
+        "unknown": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "category",
+          "status",
+          "message",
+          "location",
+          "evidence"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "category": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "REVIEW",
+              "BLOCKED",
+              "UNKNOWN",
+              "SKIPPED"
+            ]
+          },
+          "message": { "type": "string" },
+          "location": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": "object",
+            "description": "Structured metadata. For anonymity findings, raw matched text is strictly omitted."
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

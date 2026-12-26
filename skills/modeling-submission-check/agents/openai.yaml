@@ -1,0 +1,7 @@
+interface:
+  display_name: "Modeling Submission Check"
+  short_description: "Check modeling papers, evidence and ZIPs offline"
+  default_prompt: "Use $modeling-submission-check to run doctor and offline read-only pre-submission checks on my project directory without modifying files or echoing redacted anonymity clues."
+
+policy:
+  allow_implicit_invocation: false

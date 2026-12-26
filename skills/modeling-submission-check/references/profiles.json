@@ -1,0 +1,267 @@
+{
+  "schema_version": "1.0",
+  "profiles": {
+    "default": {
+      "description": "Generic offline mathematical-modeling submission profile. Customize via --profile.",
+      "required_dirs": [
+        "paper",
+        "data",
+        "code",
+        "results",
+        "figures"
+      ],
+      "required_files": [
+        "paper/submission.pdf",
+        "ai_disclosure.json",
+        "results/metrics.json",
+        "results/run_manifest.json"
+      ],
+      "optional_files": [
+        "results/summary.csv",
+        "figures/manifest.json",
+        "attachments/manifest.json",
+        "paper/claims.json"
+      ],
+      "paper_patterns": [
+        "paper/*.pdf"
+      ],
+      "naming_rules": {
+        "allowed_filename_regex": "^[^\\\\/:*?\"<>|\\x00]+$",
+        "forbidden_filename_substrings": [
+          "draft",
+          "copy",
+          "temp",
+          "tmp",
+          "草稿",
+          "副本",
+          "临时"
+        ],
+        "junk_names": [
+          ".DS_Store",
+          "Thumbs.db",
+          "desktop.ini",
+          "__MACOSX"
+        ],
+        "temp_prefixes": [
+          "~$",
+          "._"
+        ]
+      },
+      "ai_disclosure": {
+        "file": "ai_disclosure.json",
+        "required_fields": [
+          "used_ai",
+          "tools",
+          "scope",
+          "verification_note",
+          "statement_date"
+        ],
+        "require_tools_when_used": true,
+        "require_non_empty_scope": true
+      },
+      "pdf": {
+        "min_pages": 1,
+        "max_pages": 30,
+        "require_extractable_text": true,
+        "min_chars_per_page": 20,
+        "check_metadata": true,
+        "metadata_fields": [
+          "Author",
+          "Creator",
+          "Producer",
+          "Subject",
+          "Keywords",
+          "Title"
+        ],
+        "metadata_forbidden_fields_nonempty": []
+      },
+      "anonymity": {
+        "enabled": true,
+        "scan_text_globs": [
+          "ai_disclosure.json",
+          "paper/claims.json",
+          "paper/*.md",
+          "paper/*.txt",
+          "attachments/*.md",
+          "attachments/*.txt"
+        ],
+        "rules": [
+          {
+            "id": "ANON_EMAIL",
+            "category": "email",
+            "pattern": "[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}",
+            "severity": "REVIEW"
+          },
+          {
+            "id": "ANON_PHONE_CN",
+            "category": "phone",
+            "pattern": "(?<!\\d)1[3-9]\\d{9}(?!\\d)",
+            "severity": "REVIEW"
+          },
+          {
+            "id": "ANON_AUTHOR_LABEL",
+            "category": "author_label",
+            "pattern": "(?i)(?:\\bauthors?\\b|作者|姓名)\\s*[:：]\\s*\\S+",
+            "severity": "REVIEW"
+          },
+          {
+            "id": "ANON_AFFILIATION_LABEL",
+            "category": "affiliation_label",
+            "pattern": "(?i)(?:\\b(?:university|college|school|affiliation|institute)\\b|学校|学院|单位)\\s*[:：]\\s*\\S+",
+            "severity": "REVIEW"
+          },
+          {
+            "id": "ANON_ADVISOR_LABEL",
+            "category": "advisor_label",
+            "pattern": "(?i)(?:\\b(?:advisor|supervisor)\\b|导师|指导教师)\\s*[:：]\\s*\\S+",
+            "severity": "REVIEW"
+          },
+          {
+            "id": "ANON_ID_LABEL",
+            "category": "identifier_label",
+            "pattern": "(?i)(?:\\b(?:student|member|team)\\s*(?:id|no|number)\\b|学号|队员编号|队伍编号)\\s*[:：]\\s*[A-Za-z0-9\\-_]{3,}",
+            "severity": "BLOCKED"
+          },
+          {
+            "id": "ANON_PERSONAL_URL",
+            "category": "personal_url",
+            "pattern": "https?://(?:github\\.com|gitlab\\.com|orcid\\.org)/\\S+",
+            "severity": "REVIEW"
+          }
+        ],
+        "custom_terms": []
+      },
+      "consistency": {
+        "claims_file": "paper/claims.json",
+        "paper_text_files": [
+          "paper/paper.md",
+          "paper/draft.txt"
+        ],
+        "metrics_json_files": [
+          "results/metrics.json"
+        ],
+        "metrics_csv_files": [
+          "results/summary.csv"
+        ],
+        "figures_dir": "figures",
+        "figures_manifest": "figures/manifest.json",
+        "attachments_dir": "attachments",
+        "attachments_manifest": "attachments/manifest.json",
+        "run_manifest": "results/run_manifest.json",
+        "abs_tolerance": 0.0001,
+        "rel_tolerance": 0.0001,
+        "check_duplicate_hashes": true,
+        "check_orphan_assets": true,
+        "check_code_digests": true,
+        "check_output_digests": true,
+        "python_match_level": "minor"
+      },
+      "archive": {
+        "required_in_all": false,
+        "max_entries": 5000,
+        "max_uncompressed_bytes": 536870912,
+        "max_single_file_bytes": 104857600,
+        "max_compression_ratio": 100.0,
+        "ratio_check_min_bytes": 65536,
+        "forbidden_extensions": [
+          ".exe",
+          ".dll",
+          ".bat",
+          ".cmd",
+          ".ps1",
+          ".sh",
+          ".pyc",
+          ".so",
+          ".dylib"
+        ],
+        "forbidden_names": [
+          "__MACOSX",
+          ".DS_Store",
+          "Thumbs.db",
+          ".env",
+          ".git",
+          "desktop.ini"
+        ],
+        "disallowed_archive_nesting": [
+          ".zip",
+          ".tar",
+          ".gz",
+          ".tgz",
+          ".bz2",
+          ".xz",
+          ".7z",
+          ".rar"
+        ],
+        "require_root_files": []
+      }
+    },
+    "anonymous-review": {
+      "extends": "default",
+      "description": "Stricter anonymous-review profile that blocks non-empty author/creator metadata and contact clues.",
+      "pdf": {
+        "max_pages": 25,
+        "metadata_forbidden_fields_nonempty": [
+          "Author",
+          "Creator"
+        ]
+      },
+      "anonymity": {
+        "rules": [
+          {
+            "id": "ANON_EMAIL",
+            "category": "email",
+            "pattern": "[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}",
+            "severity": "BLOCKED"
+          },
+          {
+            "id": "ANON_PHONE_CN",
+            "category": "phone",
+            "pattern": "(?<!\\d)1[3-9]\\d{9}(?!\\d)",
+            "severity": "BLOCKED"
+          },
+          {
+            "id": "ANON_AUTHOR_LABEL",
+            "category": "author_label",
+            "pattern": "(?i)(?:\\bauthors?\\b|作者|姓名)\\s*[:：]\\s*\\S+",
+            "severity": "BLOCKED"
+          },
+          {
+            "id": "ANON_AFFILIATION_LABEL",
+            "category": "affiliation_label",
+            "pattern": "(?i)(?:\\b(?:university|college|school|affiliation|institute)\\b|学校|学院|单位)\\s*[:：]\\s*\\S+",
+            "severity": "BLOCKED"
+          },
+          {
+            "id": "ANON_ADVISOR_LABEL",
+            "category": "advisor_label",
+            "pattern": "(?i)(?:\\b(?:advisor|supervisor)\\b|导师|指导教师)\\s*[:：]\\s*\\S+",
+            "severity": "BLOCKED"
+          },
+          {
+            "id": "ANON_ID_LABEL",
+            "category": "identifier_label",
+            "pattern": "(?i)(?:\\b(?:student|member|team)\\s*(?:id|no|number)\\b|学号|队员编号|队伍编号)\\s*[:：]\\s*[A-Za-z0-9\\-_]{3,}",
+            "severity": "BLOCKED"
+          },
+          {
+            "id": "ANON_PERSONAL_URL",
+            "category": "personal_url",
+            "pattern": "https?://(?:github\\.com|gitlab\\.com|orcid\\.org)/\\S+",
+            "severity": "BLOCKED"
+          }
+        ]
+      }
+    },
+    "minimal": {
+      "extends": "default",
+      "description": "Lightweight profile requiring only paper directory, submission PDF, and AI disclosure.",
+      "required_dirs": [
+        "paper"
+      ],
+      "required_files": [
+        "paper/submission.pdf",
+        "ai_disclosure.json"
+      ]
+    }
+  }
+}

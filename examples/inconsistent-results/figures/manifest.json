@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "path": "figures/fig_dup_a.svg",
+      "label": "Figure A"
+    },
+    {
+      "path": "figures/fig_dup_b.svg",
+      "label": "Figure B (intentional duplicate)"
+    }
+  ]
+}

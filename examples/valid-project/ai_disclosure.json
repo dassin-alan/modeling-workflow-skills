@@ -1,0 +1,12 @@
+{
+  "used_ai": true,
+  "tools": [
+    {
+      "name": "Example Assistant (Synthetic)",
+      "purpose": "Drafting boilerplate documentation structure"
+    }
+  ],
+  "scope": "Documentation wording assistance only; synthetic metrics and code were verified independently.",
+  "verification_note": "All numbers in this synthetic fixture were cross-checked against results/metrics.json and results/summary.csv.",
+  "statement_date": "2026-12-26"
+}

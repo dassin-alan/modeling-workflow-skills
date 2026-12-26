@@ -1,0 +1,8 @@
+{
+  "note": "Synthetic metric claims matching results/metrics.json and results/summary.csv.",
+  "metrics": {
+    "mae": 0.92,
+    "rmse": 0.9695,
+    "sample_count": 5
+  }
+}

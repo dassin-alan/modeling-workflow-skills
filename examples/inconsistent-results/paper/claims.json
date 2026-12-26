@@ -1,0 +1,7 @@
+{
+  "note": "Intentionally inconsistent claims for demonstrating checker failure modes.",
+  "metrics": {
+    "mae": 0.12,
+    "rmse": 0.58
+  }
+}
