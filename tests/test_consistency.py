@@ -91,6 +91,31 @@ class ConsistencyTests(unittest.TestCase):
         blocked = {f["id"] for f in findings if f["status"] == "BLOCKED"}
         self.assertTrue({"METRICS_JSON_INVALID", "METRICS_CSV_INVALID"} <= blocked)
 
+    def test_spaced_headers_work_for_long_and_wide_tables(self) -> None:
+        target = self.root / "results/summary.csv"
+        for content, expected in [
+            (" metric, value \nmae, 0.92\n", {"mae": 0.92}),
+            (" mae , rmse \n0.92,0.5\n", {"mae": 0.92, "rmse": 0.5}),
+            (" split , mae \ntrain,0.1\ntest,0.2\n", {"train.mae": 0.1, "test.mae": 0.2}),
+        ]:
+            with self.subTest(content=content):
+                target.write_text(content, encoding="utf-8-sig")
+                self.assertEqual(consistency._parse_metrics_csv(target), (expected, None))
+
+    def test_ambiguous_csv_cannot_hide_conflicting_evidence(self) -> None:
+        self._seed_consistent_project()
+        for source in [
+            "split,mae\nmodel,0.9\nmodel,0.125\n",
+            "metric,value\nmae,0.125,0.9\n",
+            "metric,value, VALUE\nmae,0.9,0.125\n",
+            "split,mae\ntrain,0.9\ntrain\n",
+            "split,mae\n,0.9\ntrain,0.125\n",
+        ]:
+            with self.subTest(source=source):
+                (self.root / "results/summary.csv").write_text(source, encoding="utf-8")
+                found = consistency.check_consistency(self.root, self.profile)
+                self.assertIn("METRICS_CSV_INVALID", [x["id"] for x in found if x["status"] == "BLOCKED"])
+
     def test_consistent_project_passes(self) -> None:
         self._seed_consistent_project()
         findings = consistency.check_consistency(self.root, self.profile)
