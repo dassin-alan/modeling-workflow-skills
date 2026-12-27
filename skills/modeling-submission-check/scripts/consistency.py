@@ -122,7 +122,13 @@ def _parse_metrics_csv(path: Path) -> tuple[dict[str, float] | None, str | None]
             lowered = {f.casefold(): f for f in fields}
             if len(lowered) != len(fields):
                 return None, "Duplicate columns."
+            if not all(fields):
+                return None, "Empty column name."
+            # DictReader otherwise keeps the untrimmed labels as row keys.
+            reader.fieldnames = fields
             rows = list(reader)
+            if not rows or any(None in row or None in row.values() for row in rows):
+                return None, "Missing rows or inconsistent column count."
     except (OSError, UnicodeDecodeError, csv.Error) as exc:
         return None, str(exc)
 
@@ -155,16 +161,21 @@ def _parse_metrics_csv(path: Path) -> tuple[dict[str, float] | None, str | None]
         return metrics, None
 
     id_col = fields[0]
+    seen_ids: set[str] = set()
     for row in rows:
         row_id = (row.get(id_col) or "").strip()
-        if not row_id:
-            continue
+        if not row_id or row_id in seen_ids:
+            return None, "Empty or duplicate row identifier."
+        seen_ids.add(row_id)
         for col in fields[1:]:
             raw_val = (row.get(col) or "").strip()
             if not raw_val:
                 continue
             try:
-                metrics[f"{row_id}.{col}"] = float(raw_val)
+                metric = f"{row_id}.{col}"
+                if metric in metrics:
+                    return None, "Ambiguous metric path."
+                metrics[metric] = float(raw_val)
             except ValueError:
                 continue
     return metrics, None

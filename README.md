@@ -1,5 +1,7 @@
 # modeling-workflow-skills
 
+[Can a CSV hide a conflicting result?](docs/engineering.md) · [CI](https://github.com/dassin-alan/modeling-workflow-skills/actions/workflows/ci.yml)
+
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 An **unofficial**, independent, **offline read-only** agent skill and CLI toolkit for pre-submission quality checks on mathematical-modeling deliverables.

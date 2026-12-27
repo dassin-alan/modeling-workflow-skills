@@ -1,5 +1,7 @@
 # modeling-workflow-skills
 
+[CSV 表头空白与重复指标核查](docs/engineering.md) · [CI](https://github.com/dassin-alan/modeling-workflow-skills/actions/workflows/ci.yml)
+
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 一个**非官方**、独立、**离线只读**的数学建模提交前自检 Skill 与 CLI 工具集。
