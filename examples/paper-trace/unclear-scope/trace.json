@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "run_id": "pilot-01",
+  "dependencies": {
+    "python": "3.12"
+  },
+  "files": {
+    "counts": {
+      "path": "counts.csv",
+      "sha256": "2ee6ec041d664ea53fbca4e9b19d831518e4a5eae7db56d09e49b54c2ccbbc98"
+    }
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "section": "Results",
+      "source": "counts",
+      "scope": "",
+      "where": {
+        "group": "A"
+      },
+      "op": "ratio",
+      "numerator": "hits",
+      "denominator": "attempts",
+      "counts": [
+        64,
+        100
+      ],
+      "n": 2,
+      "value": "0.64",
+      "unit": "%",
+      "display": "64%"
+    }
+  ],
+  "figures": []
+}

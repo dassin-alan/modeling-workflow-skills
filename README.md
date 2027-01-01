@@ -11,6 +11,39 @@ An **unofficial**, independent, **offline read-only** agent skill and CLI toolki
 > - **No OCR:** Scanned or image-only PDFs are not OCR'd. When `pypdf` is unavailable or extracted text is sparse, the checker reports `UNKNOWN` (exit `3`) or `REVIEW` (exit `1`).
 > - **License status:** No repository license file is included yet; license selection is left to the repository owner. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
+## Paper Trace · Can the reported 80% be reproduced?
+
+The manuscript and its ledger both say 80%. The [source rows](examples/paper-trace/wrong-denominator/counts.csv) show 30 successes in 50 attempts and 34 in 50. A denominator of 80 silently changes the population. The rate across all attempts is **64%**.
+
+![Group A had 64 successes across 100 attempts](examples/paper-trace/reproducible-paper/response.svg)
+
+From the repository root, use Python 3.12+ with the standard library. The first command deliberately exits with code 2.
+
+~~~sh
+python skills/paper-claim-audit/scripts/check.py --root examples/paper-trace/wrong-denominator
+python skills/paper-claim-audit/scripts/check.py --root examples/paper-trace/reproducible-paper --format json
+~~~
+
+The first report locates `C1` on line 5 in Results. The paper matches the ledger and the source digest checks out. The recomputation fails with `count_mismatch`. The corrected study also checks median, mean and a quantile.
+
+| [Synthetic bundle](examples/paper-trace) | Expected result | Evidence |
+| --- | --- | --- |
+| `wrong-denominator` | BLOCKED · 2 | Source 64/100, declared 64/80 |
+| `stale-figure` | BLOCKED · 2 | Figure F1 still uses a previous input |
+| `duplicate-claim` | BLOCKED · 2 | Two ledger entries share C1 |
+| `unclear-scope` | REVIEW · 1 | The rate agrees but the population is unspecified |
+| `missing-source` | UNKNOWN · 3 | Both mentions match and one of two claims can be recomputed |
+| `reproducible-paper` | PASS · 0 | Four recomputed claims and one chart with matching digests |
+
+Try the same handoff with and without its external source. The first run returns 3. The second verifies both claims and returns 0.
+
+~~~sh
+python skills/paper-claim-audit/scripts/check.py --root examples/paper-trace/missing-source
+python skills/paper-claim-audit/scripts/check.py --root examples/paper-trace/missing-source --sources examples/paper-trace/frozen-inputs
+~~~
+
+Read the [annotated paper](examples/paper-trace/reproducible-paper/paper.md), [ledger](examples/paper-trace/reproducible-paper/trace.json) and [format guide](skills/paper-claim-audit/references/format.md). The [standalone skill](skills/paper-claim-audit/SKILL.md) checks explicit Markdown markers, CSV and JSON rows and recorded chart inputs. Interpreting scope and verifying the chart itself require human review. The submission checker below has its own commands and input format.
+
 ## Features
 
 - **Project & AI disclosure checks (`project`)**: Required directories, required files, filename hygiene (OS junk, temp prefixes, draft/copy markers), symlink blocking, `ai_disclosure.json` validation, and redacted anonymity clue scanning on configured text files.
@@ -24,6 +57,7 @@ An **unofficial**, independent, **offline read-only** agent skill and CLI toolki
 ```text
 modeling-workflow-skills/
 ├── skills/
+│   ├── paper-claim-audit/           # Paper Trace
 │   └── modeling-submission-check/   # Standalone copyable skill
 │       ├── SKILL.md
 │       ├── agents/openai.yaml
@@ -37,6 +71,7 @@ modeling-workflow-skills/
 │           ├── report-schema.json   # JSON Schema (Draft 2020-12)
 │           └── troubleshooting.md
 ├── examples/
+│   ├── paper-trace/                 # Paper Trace
 │   ├── valid-project/               # Synthetic consistent fixture
 │   ├── missing-evidence/            # Synthetic missing-files fixture
 │   └── inconsistent-results/        # Synthetic mismatch, duplicate & stale fixture
@@ -96,7 +131,9 @@ All example fixtures contain purely synthetic data with zero real competition ma
 python -m unittest discover -s tests -v
 ```
 
-Tests run strictly offline using `unittest` and temporary directories inside the repository (cleaned up automatically). They cover valid and negative cases including Chinese paths with spaces, root containment, Zip Slip, symlinks, zip-bomb ratio rejection without decompression, redacted anonymity checks, mocked `pypdf` inspection, uninspected PDF `UNKNOWN` handling, custom profiles, and standalone skill copying.
+Run one test process at a time per checkout. Submission tests reuse names under `.test-tmp`.
+
+Tests run strictly offline using `unittest` and disposable temporary directories. They cover valid and negative cases including Chinese paths with spaces, root containment, Zip Slip, symlinks, zip-bomb ratio rejection without decompression, redacted anonymity checks, mocked `pypdf` inspection, uninspected PDF `UNKNOWN` handling, custom profiles, and standalone skill copying.
 
 ## Documentation
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Paper Trace"
+  short_description: "Trace manuscript claims to rows and frozen figures"
+  default_prompt: "Use $paper-claim-audit to check this handoff, distinguish local and external evidence, and report which claims can be recomputed."
