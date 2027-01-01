@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "run_id": "pilot-01",
+  "dependencies": {
+    "python": "3.12"
+  },
+  "files": {
+    "counts": {
+      "path": "counts.csv",
+      "sha256": "2ee6ec041d664ea53fbca4e9b19d831518e4a5eae7db56d09e49b54c2ccbbc98",
+      "external": true
+    },
+    "times": {
+      "path": "latency.json",
+      "sha256": "c50de0b291e80e2753650d07636f8574a6707a0f53a037bc82bc7c917b039ddb"
+    }
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "section": "Results",
+      "source": "counts",
+      "scope": "All attempts in group A",
+      "where": {
+        "group": "A"
+      },
+      "op": "ratio",
+      "numerator": "hits",
+      "denominator": "attempts",
+      "counts": [
+        64,
+        100
+      ],
+      "n": 2,
+      "value": "0.64",
+      "unit": "%",
+      "display": "64%"
+    },
+    {
+      "id": "C2",
+      "section": "Results",
+      "source": "times",
+      "scope": "Recorded latencies only",
+      "op": "median",
+      "column": "ms",
+      "missing": "exclude",
+      "n": 3,
+      "value": "110",
+      "unit": "ms",
+      "precision": 2,
+      "display": "110 ms"
+    }
+  ],
+  "figures": []
+}

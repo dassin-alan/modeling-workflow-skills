@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 96">
+  <title>Group A response rate</title>
+  <rect width="480" height="96" rx="10" fill="#112438"/>
+  <text x="20" y="34" font-size="18" fill="white">Group A · 60 of 100 attempts · 60%</text>
+  <rect x="20" y="54" width="440" height="18" rx="4" fill="#38536b"/>
+  <rect x="20" y="54" width="264.0" height="18" rx="4" fill="#4cd9ba"/>
+</svg>

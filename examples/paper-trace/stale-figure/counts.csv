@@ -1,0 +1,4 @@
+run_id,group,hits,attempts,usable
+pilot-01,A,30,50,38
+pilot-01,A,34,50,42
+pilot-01,B,7,10,10

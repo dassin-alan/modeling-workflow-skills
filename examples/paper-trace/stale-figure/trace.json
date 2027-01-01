@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "run_id": "pilot-01",
+  "dependencies": {
+    "python": "3.12"
+  },
+  "files": {
+    "counts": {
+      "path": "counts.csv",
+      "sha256": "2ee6ec041d664ea53fbca4e9b19d831518e4a5eae7db56d09e49b54c2ccbbc98"
+    },
+    "plot": {
+      "path": "plot.py",
+      "sha256": "d09dd4c325bbb6d51174153c1a635aaa77babf5cc908bb8c448238097b8b0e39"
+    },
+    "chart": {
+      "path": "response.svg",
+      "sha256": "826fb5c4daaa4b70e762ab1eff5dbbe559277391066030b6e447675697471d5c"
+    }
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "section": "Results",
+      "source": "counts",
+      "scope": "All attempts in group A",
+      "where": {
+        "group": "A"
+      },
+      "op": "ratio",
+      "numerator": "hits",
+      "denominator": "attempts",
+      "counts": [
+        64,
+        100
+      ],
+      "n": 2,
+      "value": "0.64",
+      "unit": "%",
+      "display": "64%"
+    }
+  ],
+  "figures": [
+    {
+      "id": "F1",
+      "artifact": "chart",
+      "script": "plot",
+      "inputs": [
+        "counts"
+      ],
+      "built_from": {
+        "counts": "19d5be5cae42c8ab41b93611bec3958a630315ee3bfb7609a3787db06fdefec4",
+        "plot": "d09dd4c325bbb6d51174153c1a635aaa77babf5cc908bb8c448238097b8b0e39"
+      }
+    }
+  ]
+}

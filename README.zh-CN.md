@@ -13,6 +13,39 @@
 
 所有检查均被跳过时，整体状态为 UNKNOWN。consistency 可单独比对结构化指标，all 还会检查 PDF。空白页和提取失败的页面需要人工核对。报告中可能保留未命中规则的姓名或项目标签，对外分享前请检查。
 
+## Paper Trace · 论文里的 80% 能复算出来吗？
+
+正文和台账都写着 80%。打开[源表](examples/paper-trace/wrong-denominator/counts.csv)，A 组两行分别是 50 次中成功 30 次、50 次中成功 34 次。把分母换成 80 就改变了统计口径。按全部尝试计算，结果是 **64%**。
+
+![A 组共尝试 100 次，成功 64 次](examples/paper-trace/reproducible-paper/response.svg)
+
+在仓库根目录使用 Python 3.12 及以上版本，只需标准库。第一条命令故意演示失败，预期退出码为 2。
+
+~~~sh
+python skills/paper-claim-audit/scripts/check.py --root examples/paper-trace/wrong-denominator
+python skills/paper-claim-audit/scripts/check.py --root examples/paper-trace/reproducible-paper --format json
+~~~
+
+第一份报告把 `C1` 定位到 Results 第 5 行。正文与台账一致，源表摘要也匹配，但复算发现 `count_mismatch`。第二份报告还会复算中位数、均值与分位数。
+
+| [合成交接包](examples/paper-trace) | 预期状态与退出码 | 证据 |
+| --- | --- | --- |
+| `wrong-denominator` | BLOCKED · 2 | 源表为 64/100，台账为 64/80 |
+| `stale-figure` | BLOCKED · 2 | 图 F1 仍使用旧输入 |
+| `duplicate-claim` | BLOCKED · 2 | 两条台账记录共用 C1 |
+| `unclear-scope` | REVIEW · 1 | 数值相符，统计范围缺少说明 |
+| `missing-source` | UNKNOWN · 3 | 两处正文均匹配，仅一条主张可复算 |
+| `reproducible-paper` | PASS · 0 | 四条主张复算一致，一张图的来源摘要相符 |
+
+对同一份交接包运行下面两条命令。第一次只检查包内材料，退出码为 3。第二次补齐外部冻结来源，两条主张都能复算，退出码为 0。
+
+~~~sh
+python skills/paper-claim-audit/scripts/check.py --root examples/paper-trace/missing-source
+python skills/paper-claim-audit/scripts/check.py --root examples/paper-trace/missing-source --sources examples/paper-trace/frozen-inputs
+~~~
+
+可对照[标记正文](examples/paper-trace/reproducible-paper/paper.md)、[主张台账](examples/paper-trace/reproducible-paper/trace.json)与[格式说明](skills/paper-claim-audit/references/format.md)。[独立 Skill](skills/paper-claim-audit/SKILL.md) 核对显式 Markdown 标记、CSV 和 JSON 数据行及制图来源。统计口径是否合理、图面是否正确仍需人工复核。下方提交预检工具保留原有命令和输入格式。
+
 ## 功能概览
 
 - **项目结构与 AI 披露检查（`project`）**：校验必交目录、必交文件、命名规范（系统垃圾文件、临时前缀、草稿/副本标记）、符号链接阻断、`ai_disclosure.json` 结构校验，以及配置文本文件中的匿名线索扫描（脱敏输出，不回显匹配原文）。
@@ -26,6 +59,7 @@
 ```text
 modeling-workflow-skills/
 ├── skills/
+│   ├── paper-claim-audit/           # Paper Trace
 │   └── modeling-submission-check/   # 可独立拷贝的 Skill
 │       ├── SKILL.md
 │       ├── agents/openai.yaml
@@ -39,6 +73,7 @@ modeling-workflow-skills/
 │           ├── report-schema.json   # JSON 报告结构 Schema（Draft 2020-12）
 │           └── troubleshooting.md
 ├── examples/
+│   ├── paper-trace/                 # Paper Trace
 │   ├── valid-project/               # 合成一致示例
 │   ├── missing-evidence/            # 合成缺失证据示例
 │   └── inconsistent-results/        # 合成指标冲突、重复图与摘要过期示例
@@ -98,7 +133,9 @@ python skills/modeling-submission-check/scripts/check.py all --root examples/val
 python -m unittest discover -s tests -v
 ```
 
-测试完全离线运行，仅使用标准库 `unittest`，临时目录均在仓库内创建并自动清理。覆盖中文空格路径、越根阻断、Zip Slip、符号链接、异常压缩比不解压阻断、匿名线索脱敏、模拟 `pypdf` 解析、未检查 PDF 返回 `UNKNOWN`、自定义规则模板与 Skill 独立拷贝运行。
+提交预检测试会复用 `.test-tmp` 下的目录。在同一份工作副本中，请按顺序运行不同版本的 Python 测试。
+
+测试完全离线运行，仅使用标准库 `unittest`，测试结束后自动清理临时目录。覆盖中文空格路径、越根阻断、Zip Slip、符号链接、异常压缩比不解压阻断、匿名线索脱敏、模拟 `pypdf` 解析、未检查 PDF 返回 `UNKNOWN`、自定义规则模板与 Skill 独立拷贝运行。
 
 ## 文档索引
 

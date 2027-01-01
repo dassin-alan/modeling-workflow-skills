@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "run_id": "pilot-01",
+  "dependencies": {
+    "python": "3.12"
+  },
+  "files": {
+    "counts": {
+      "path": "counts.csv",
+      "sha256": "2ee6ec041d664ea53fbca4e9b19d831518e4a5eae7db56d09e49b54c2ccbbc98"
+    },
+    "times": {
+      "path": "latency.json",
+      "sha256": "c50de0b291e80e2753650d07636f8574a6707a0f53a037bc82bc7c917b039ddb"
+    },
+    "plot": {
+      "path": "plot.py",
+      "sha256": "d09dd4c325bbb6d51174153c1a635aaa77babf5cc908bb8c448238097b8b0e39"
+    },
+    "chart": {
+      "path": "response.svg",
+      "sha256": "6acc8b4c36831550a77817f0cb280d3fa3f560a035e2440853dd03d42efd179b"
+    }
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "section": "Results",
+      "source": "counts",
+      "scope": "All attempts in group A",
+      "where": {
+        "group": "A"
+      },
+      "op": "ratio",
+      "numerator": "hits",
+      "denominator": "attempts",
+      "counts": [
+        64,
+        100
+      ],
+      "n": 2,
+      "value": "0.64",
+      "unit": "%",
+      "display": "64%"
+    },
+    {
+      "id": "C2",
+      "section": "Results",
+      "source": "times",
+      "scope": "Recorded latencies only",
+      "op": "median",
+      "column": "ms",
+      "missing": "exclude",
+      "n": 3,
+      "value": "110",
+      "unit": "ms",
+      "precision": 2,
+      "display": "110 ms"
+    },
+    {
+      "id": "C3",
+      "section": "Results",
+      "source": "times",
+      "scope": "Recorded latencies only",
+      "op": "mean",
+      "column": "ms",
+      "missing": "exclude",
+      "n": 3,
+      "value": "106.67",
+      "unit": "ms",
+      "precision": 2,
+      "display": "106.67 ms"
+    },
+    {
+      "id": "C4",
+      "section": "Results",
+      "source": "times",
+      "scope": "Recorded latencies only",
+      "op": "quantile",
+      "column": "ms",
+      "missing": "exclude",
+      "n": 3,
+      "value": "119",
+      "unit": "ms",
+      "precision": 2,
+      "display": "119 ms",
+      "q": "0.95"
+    }
+  ],
+  "figures": [
+    {
+      "id": "F1",
+      "artifact": "chart",
+      "script": "plot",
+      "inputs": [
+        "counts"
+      ],
+      "built_from": {
+        "counts": "2ee6ec041d664ea53fbca4e9b19d831518e4a5eae7db56d09e49b54c2ccbbc98",
+        "plot": "d09dd4c325bbb6d51174153c1a635aaa77babf5cc908bb8c448238097b8b0e39"
+      }
+    }
+  ]
+}
