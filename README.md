@@ -155,3 +155,5 @@ An empty set of checks or a run with only skipped checks returns UNKNOWN. A read
 - **Header-only ZIP checks:** Archive integrity CRCs inside payloads are intentionally not decompressed so suspicious or oversized entries are never expanded.
 - **Inline text metric parsing:** Looks for known metric keys paired with simple separators (`=`, `:`, `is`, `was`, `of`, `为`, `是`); complex prose tables should be exported to `paper/claims.json`.
 - **Single-version rule defaults:** Built-in profiles are generic templates, not official rules for any specific event.
+
+Paper Trace rejects split percentages. Keep the complete decimal and unit before the invisible claim marker.

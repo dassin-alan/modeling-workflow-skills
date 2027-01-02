@@ -110,3 +110,7 @@ Omit `--format json` for a text report. The JSON report separates `display_statu
 | PASS | 0 | Record the successful checks and remaining manual limits |
 
 The highest status in this table wins. Report source coverage independently of display coverage. Keep the original bundle unchanged during verification.
+
+### Mark the entire quantity
+
+Use a literal decimal and its unit together, e.g. `64%<!-- claim:C1 -->`. A comment cannot interrupt the digits, exponent or percent sign. `0.64<!-- claim:C1 -->%` would render a hundredfold error. Use one plain quantity per marker, separated from following words by a space. Review rich markup, math and cross-line constructs separately.
