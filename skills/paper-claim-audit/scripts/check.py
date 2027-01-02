@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+from html import unescape
+import unicodedata
 import json
 from pathlib import Path
 import re
@@ -26,7 +28,7 @@ ACTIONS = {
     "external_unavailable": "Provide the frozen source directory with --sources and run again.",
     "hash_mismatch": "Restore the frozen bytes or review and freeze a new run.",
     "metric_mismatch": "Compare the recomputed statistic, filter, units and declared precision.",
-    "display_mismatch": "Compare the text immediately before the marker with the ledger display.",
+    "display_mismatch": "Check both sides of the marker. Place the unit inside the declared display.",
     "section_mismatch": "Check the nearest heading of each mention against the declared section.",
     "run_mismatch": "Use the selected rows from the frozen run.",
     "sample_count": "Check the retained and excluded rows against the declared sample count.",
@@ -54,7 +56,7 @@ def references(paper, displays):
         require(not re.search(r"<!--\s*claim:", MARK.sub("", line)), "invalid_marker")
         remaining = list(line)
         for match in MARK.finditer(line):
-            markers.setdefault(identifier(match[1]), []).append((line_no, section, line[:match.start()]))
+            markers.setdefault(identifier(match[1]), []).append((line_no, section, line[:match.start()], line[match.end():]))
             shown = displays.get(match[1])
             start = match.start()
             if text(shown) and line[:start].endswith(shown):
@@ -74,7 +76,13 @@ def check_display(claim, refs):
     verify_display(claim)
     shown = claim["display"]
     suffix = re.compile(r"(?<![A-Za-z0-9_.+,\-−])" + re.escape(shown) + r"$")
-    for _, heading, prefix in refs:
+    for _, heading, prefix, tail in refs:
+        # A claim comment is invisible. Never let it divide a number or a unit.
+        after = unicodedata.normalize("NFKC", unescape(tail))
+        after = re.sub(r"^(?:[\s*_~\\\u200b\ufeff]|<!--.*?-->|</?[a-zA-Z][^>]*>)*", "", after)
+        require(not re.match(r"[%‰‱\d]|[.,]\d|[eE][+−-]?\d|×\s*10|[–−-]\s*\d", after),
+                "display_mismatch")
+        require(not re.match(r"[A-Za-zµ°]", tail), "display_mismatch")
         require(text(claim.get("section")) and heading == claim["section"], "section_mismatch")
         require(suffix.search(prefix), "display_mismatch")
 

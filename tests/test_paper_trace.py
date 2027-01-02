@@ -58,6 +58,16 @@ class PaperTrace(unittest.TestCase):
             self.assertIn(code, [x["code"] for x in result["findings"]], result)
         return result
 
+    def test_marker_cannot_split_quantity(self):
+        self.claim.update(unit="1", display="0.64")
+        text = "# Results\n0.64<!-- claim:C1 -->"
+        self.paper.write_text(text + ".\n", encoding="utf-8")
+        self.audit("PASS")
+        for tail in ("%", " ％", "‰", "e2", "&#37;", "**%**", "3"):
+            with self.subTest(tail=tail):
+                self.paper.write_text(text + tail, encoding="utf-8")
+                self.audit("BLOCKED", "display_mismatch")
+
     def test_filtered_repeated_claim(self):
         with self.paper.open("a") as f:
             f.write("Again 64%<!-- claim:C1 -->\n")
